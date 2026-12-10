@@ -34,6 +34,7 @@ export const AuthProvider = ({ children }) => {
 
       if (data) {
         setUser(data?.user); // Or run await checkSession() if login doesn't return user info
+        setIsAuthenticated(data?.user ? true : false);
         return { success: true };
       }
     } catch (error) {

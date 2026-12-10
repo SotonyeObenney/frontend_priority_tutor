@@ -56,23 +56,6 @@ function formatViews(n) {
   return new Intl.NumberFormat("en-US").format(n);
 }
 
-const demoReviews = [
-  {
-    id: 1,
-    name: "Bala Ahmed",
-    rating: 5,
-    comment: "Explained the recursion part way better than my lecturer did.",
-    date: "2 days ago",
-  },
-  {
-    id: 2,
-    name: "Chidinma Okafor",
-    rating: 4,
-    comment: "Good pace, wish the audio was a bit louder in the second half.",
-    date: "1 week ago",
-  },
-];
-
 export default function VideoLocked({
   video = {
     VIDEO_ID: "njX2bu-_Vw4",
@@ -86,7 +69,9 @@ export default function VideoLocked({
     view_count: 1204,
     reviews: demoReviews,
   },
-  onBack = () => {},
+  onBack = () => {
+    navigate("/videos/");
+  },
   onUnlock = () => {},
 }) {
   // const handlePurchase(id){

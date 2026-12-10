@@ -44,6 +44,10 @@ export default function VideoPage() {
     window.location.href = `/videos/show_video/${video_id}`;
   };
 
+  function handleOnBack() {
+    navigate("/videos");
+  }
+
   //use Effect to refresh the page
   useEffect(() => {
     async function loadVideoData() {
@@ -115,7 +119,13 @@ export default function VideoPage() {
   // 2. Error State Screen
   if (error) {
     if (error?.video.access === false) {
-      return <VideoLocked video={error?.video} onUnlock={handlePurchase} />;
+      return (
+        <VideoLocked
+          video={error?.video}
+          onUnlock={handlePurchase}
+          onBack={handleOnBack}
+        />
+      );
     } else
       return (
         // <ErrorState message={error} onRetry={() => window.location.reload()} />
@@ -139,9 +149,17 @@ export default function VideoPage() {
   return (
     <>
       {video ? (
-        <VideoUnlocked video={video} onSubmitReview={onSubmitReview} />
+        <VideoUnlocked
+          video={video}
+          onSubmitReview={onSubmitReview}
+          onBack={handleOnBack}
+        />
       ) : (
-        <VideoLocked video={error?.video} onUnlock={handlePurchase} />
+        <VideoLocked
+          video={error?.video}
+          onUnlock={handlePurchase}
+          onBack={handleOnBack}
+        />
       )}
     </>
   );

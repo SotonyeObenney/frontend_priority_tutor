@@ -16,8 +16,10 @@ export default function RootLayout() {
         user={user}
         activePath={location.pathname}
         onNavigate={(path) => navigate(path)}
-        onSearch={(query) => navigate(`/search?q=${encodeURIComponent(query)}`)}
-        onLogin={() => navigate("/login")}
+        onSearch={(query) =>
+          navigate(`/videos?course=${encodeURIComponent(query)}`)
+        }
+        onLogin={() => navigate("auth/login")}
         onRegister={() => navigate("auth/register")}
         onLogout={() => {
           logout();

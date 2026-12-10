@@ -1,5 +1,12 @@
 import { useMemo, useState, useRef } from "react";
-import { Eye, User, ChevronLeft, ChevronRight, X } from "lucide-react";
+import {
+  Eye,
+  User,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  PlayCircle,
+} from "lucide-react";
 import { apiFetch } from "../api";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
@@ -49,6 +56,11 @@ import { useEffect } from "react";
 //   };
 // }, [third]);
 
+function handleOnBack() {
+  const navigate = useNavigate();
+  navigate("/auth/login");
+}
+
 function parseCourseCode(code = "") {
   const match = code.match(/^([A-Za-z]+)\s*0*(\d+)/);
   if (!match) return { department: code || "General", level: 0 };
@@ -87,36 +99,94 @@ function formatViews(n) {
   return new Intl.NumberFormat("en-US").format(n ?? 0);
 }
 
+// function VideoCard({ video, onSelectVideo }) {
+//   const isNavyThumb = hashCode(video.course_code) % 2 === 0;
+
+//   return (
+//     <button
+//       onClick={() => onSelectVideo(video.id)}
+//       className="group w-50 shrink-0 snap-start overflow-hidden rounded-2xl border border-gray-200 bg-white text-left transition-shadow hover:shadow-md sm:w-[220px]"
+//     >
+//       {/* "thumbnail" — course code as the visual, per design system */}
+//       <div
+//         className={`relative flex aspect-video w-full items-center justify-center ${
+//           isNavyThumb ? "bg-navy" : "bg-pill"
+//         }`}
+//       >
+//         <span
+//           className={`text-lg font-bold tracking-tight ${
+//             isNavyThumb ? "text-cream" : "text-navy"
+//           }`}
+//         >
+//           {video.course_code}
+//         </span>
+
+//         {video.level > 0 && (
+//           <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-navy">
+//             {video.level}L
+//           </span>
+//         )}
+
+//         <span
+//           className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+//             video.isFree ? "bg-success/15 text-success" : "bg-gold text-navy"
+//           }`}
+//         >
+//           {video.isFree ? "Free" : formatNaira(video.price)}
+//         </span>
+//       </div>
+
+//       <div className="space-y-1.5 p-3">
+//         <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-navy">
+//           {video.title}
+//         </h3>
+//         <div className="flex items-center gap-1.5 text-xs text-gray-500">
+//           <User className="h-3.5 w-3.5" />
+//           <span className="truncate">{video.tutor_name}</span>
+//         </div>
+//         <div className="flex items-center gap-1.5 text-xs text-gray-400">
+//           <Eye className="h-3.5 w-3.5" />
+//           <span>{formatViews(video.view_count)} views</span>
+//         </div>
+//       </div>
+//     </button>
+//   );
+// }
+
+function isNavyBadge(code) {
+  if (!code) return false;
+  let h = 0;
+  for (let i = 0; i < code.length; i++) h = (h * 31 + code.charCodeAt(i)) >>> 0;
+  return h % 2 === 0;
+}
+
 function VideoCard({ video, onSelectVideo }) {
-  const isNavyThumb = hashCode(video.course_code) % 2 === 0;
+  const isNavy = isNavyBadge(video.course_code);
 
   return (
     <button
       onClick={() => onSelectVideo(video.id)}
-      className="group w-50 shrink-0 snap-start overflow-hidden rounded-2xl border border-gray-200 bg-white text-left transition-shadow hover:shadow-md sm:w-[220px]"
+      className="group flex w-full sm:w-[280px] shrink-0 snap-start flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5 text-left outline-none transition-all duration-200 hover:border-gray-300 hover:shadow-md focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2"
     >
-      {/* "thumbnail" — course code as the visual, per design system */}
-      <div
-        className={`relative flex aspect-video w-full items-center justify-center ${
-          isNavyThumb ? "bg-navy" : "bg-pill"
-        }`}
-      >
-        <span
-          className={`text-lg font-bold tracking-tight ${
-            isNavyThumb ? "text-cream" : "text-navy"
-          }`}
-        >
-          {video.course_code}
-        </span>
-
-        {video.level > 0 && (
-          <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-navy">
-            {video.level}L
+      {/* Top Metadata Row: Course Code & Price Tag */}
+      <div className="flex w-full items-start justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span
+            className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold tracking-wide ${
+              isNavy ? "bg-navy text-cream" : "bg-pill text-navy"
+            }`}
+          >
+            {video.course_code}
           </span>
-        )}
+          {video.level > 0 && (
+            <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-bold text-gray-600">
+              {video.level}L
+            </span>
+          )}
+        </div>
 
         <span
-          className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
             video.isFree ? "bg-success/15 text-success" : "bg-gold text-navy"
           }`}
         >
@@ -124,17 +194,33 @@ function VideoCard({ video, onSelectVideo }) {
         </span>
       </div>
 
-      <div className="space-y-1.5 p-3">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-navy">
+      {/* Primary Content: Title */}
+      <div className="flex-1 pt-1">
+        <h3 className="line-clamp-3 text-base font-bold leading-snug text-navy decoration-gray-300 transition-colors group-hover:underline group-hover:underline-offset-4">
           {video.title}
         </h3>
-        <div className="flex items-center gap-1.5 text-xs text-gray-500">
-          <User className="h-3.5 w-3.5" />
-          <span className="truncate">{video.tutor_name}</span>
+      </div>
+
+      {/* Bottom Row: Author & Analytics with Hover Reveal */}
+      <div className="mt-auto space-y-3 border-t border-gray-100 pt-3">
+        <div className="flex items-center gap-2.5 text-sm text-gray-600">
+          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy/5 text-navy ring-1 ring-black/5">
+            <User className="h-3.5 w-3.5" />
+          </div>
+          <span className="truncate font-medium">{video.tutor_name}</span>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-gray-400">
-          <Eye className="h-3.5 w-3.5" />
-          <span>{formatViews(video.view_count)} views</span>
+
+        <div className="flex items-center justify-between text-xs text-gray-500">
+          <div className="flex items-center gap-1.5">
+            <Eye className="h-4 w-4" />
+            <span>{formatViews(video.view_count)} views</span>
+          </div>
+
+          {/* Interactive Cue: Appears on hover/focus */}
+          <div className="flex items-center gap-1 text-navy opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <span className="font-semibold">Watch</span>
+            <PlayCircle className="h-4 w-4" />
+          </div>
         </div>
       </div>
     </button>

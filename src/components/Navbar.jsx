@@ -1,8 +1,9 @@
+import { GraduationCap } from "lucide-react";
 import { useState, useRef } from "react";
 
 import { Search, X, Menu, LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-// No wonder the users Initials aren't showing look up|
+import { Link } from "react-router-dom";
 
 /**
  * Navbar — Priority Tutor, "Ink and Sun" palette
@@ -38,7 +39,6 @@ import { useAuth } from "../context/AuthContext";
 
 export default function Navbar({
   isAuthenticated = {},
-  // user = { user },
   activePath = "/",
   onNavigate = () => {},
   onLogin = () => {
@@ -56,7 +56,6 @@ export default function Navbar({
   const { user } = useAuth();
   const userProfilePath = "users/profile";
   const navLinks = [
-    { label: "Home", path: "/" },
     { label: "Videos", path: "/videos" },
     { label: "About", path: "/about" },
   ];
@@ -101,89 +100,94 @@ export default function Navbar({
   );
 
   return (
-    <nav className="sticky top-0 z-40 w-full border-b border-gray-200 bg-white/95 shadow-sm backdrop-blur">
+    <nav className="sticky top-0 z-50 border-b border-black/10 bg-cream/95 backdrop-blur">
       {/* Main row */}
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
-        {/* Logo */}
-        <button
-          onClick={() => navigate("/")}
-          className="shrink-0 text-lg font-bold tracking-tight text-navy"
-        >
-          Priority Tutor
-        </button>
 
-        {/* Desktop nav links */}
-        <div className="hidden shrink-0 items-center gap-6 md:flex">
-          {navLinks.map((link) => {
-            const isActive = activePath === link.path;
-            return (
-              <button
-                key={link.path}
-                onClick={() => navigate(link.path)}
-                className="flex items-center gap-1.5 text-sm font-medium"
-              >
-                <span
-                  className={
-                    isActive ? "text-navy" : "text-gray-400 hover:text-gray-500"
-                  }
-                >
-                  {link.label}
-                </span>
-                <span
-                  className={`h-1.5 w-1.5 rounded-full transition-opacity ${
-                    isActive ? "bg-gold opacity-100" : "opacity-0"
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
+        <Link to="/" className="flex items-center gap-2 text-lg font-extrabold">
+          <span className="grid h-9 w-9 place-items-center rounded-lg text-white bg-navy">
+            <GraduationCap className="h-5 w-5 " />
+          </span>
+          Priority Tutor
+        </Link>
 
         {/* Desktop search — centered, rounded-full */}
         {/* <SearchField className="mx-auto  w-full max-w-md md:block" /> */}
-        <form
-          onSubmit={handleSearchSubmit}
-          className="relative mx-auto w-full max-w-md hidden md:block"
-        >
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search courses, tutors..."
-            className="h-10 w-full rounded-full border border-gray-300 bg-white pl-10 pr-4 text-sm text-navy placeholder:text-gray-400 outline-none transition-shadow focus:border-navy focus:ring-2 focus:ring-gold/40"
-          />
-        </form>
-        <div className="hidden shrink-0 items-center gap-6 md:flex">
-          {variableLinks.map((link) => {
-            const isActive = activePath === link.path;
-            return (
-              <button
-                key={link.path}
-                onClick={() => navigate(link.path)}
-                className="flex items-center gap-1.5 text-sm font-medium"
-              >
-                <span
-                  className={
-                    isActive ? "text-navy" : "text-gray-400 hover:text-gray-500"
-                  }
-                >
-                  {link.label}
-                </span>
-                <span
-                  className={`h-1.5 w-1.5 rounded-full transition-opacity ${
-                    isActive ? "bg-gold opacity-100" : "opacity-0"
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
+        {isAuthenticated ? (
+          <form
+            onSubmit={handleSearchSubmit}
+            className="relative mx-auto w-full max-w-md hidden md:block"
+          >
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search courses, tutors..."
+              className="h-10 w-full rounded-full border border-gray-300 bg-white pl-10 pr-4 text-sm text-navy placeholder:text-gray-400 outline-none transition-shadow focus:border-navy focus:ring-2 focus:ring-gold/40"
+            />
+          </form>
+        ) : null}
 
         {/* Desktop auth actions */}
         <div className="ml-auto hidden shrink-0 items-center gap-4 md:flex">
           {isAuthenticated ? (
             <>
+              <div className="hidden shrink-0 items-center gap-6 md:flex">
+                {variableLinks.map((link) => {
+                  const isActive = activePath === link.path;
+                  return (
+                    <button
+                      key={link.path}
+                      onClick={() => navigate(link.path)}
+                      className="flex items-center gap-1.5 text-sm font-medium"
+                    >
+                      <span
+                        className={
+                          isActive
+                            ? "text-navy"
+                            : "text-gray-400 hover:text-gray-500"
+                        }
+                      >
+                        {link.label}
+                      </span>
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full transition-opacity ${
+                          isActive ? "bg-gold opacity-100" : "opacity-0"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              {/* Desktop nav links */}
+              <div className="hidden shrink-0 items-center gap-6 md:flex">
+                {navLinks.map((link) => {
+                  const isActive = activePath === link.path;
+                  return (
+                    <button
+                      key={link.path}
+                      onClick={() => navigate(link.path)}
+                      className="flex items-center gap-1.5 text-sm font-medium"
+                    >
+                      <span
+                        className={
+                          isActive
+                            ? "text-navy"
+                            : "text-gray-400 hover:text-gray-500"
+                        }
+                      >
+                        {link.label}
+                      </span>
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full transition-opacity ${
+                          isActive ? "bg-gold opacity-100" : "opacity-0"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => navigate(userProfilePath)}
@@ -207,12 +211,9 @@ export default function Navbar({
             </>
           ) : (
             <>
-              <button
-                onClick={onLogin}
-                className="text-sm font-medium text-gold"
-              >
-                Log in
-              </button>
+              <Link to="/auth/login" className="text-sm font-semibold">
+                Login
+              </Link>
               <button
                 onClick={onRegister}
                 className="flex h-10 items-center rounded-full bg-navy px-5 text-sm font-semibold text-cream transition-transform hover:scale-[1.02]"
@@ -224,14 +225,17 @@ export default function Navbar({
         </div>
 
         {/* Mobile controls */}
+
         <div className="ml-auto flex items-center gap-1 md:hidden">
-          <button
-            onClick={() => setMobileSearchOpen((v) => !v)}
-            aria-label="Search"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-navy hover:bg-cream"
-          >
-            <Search className="h-5 w-5" />
-          </button>
+          {isAuthenticated ? (
+            <button
+              onClick={() => setMobileSearchOpen((v) => !v)}
+              aria-label="Search"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-navy hover:bg-cream"
+            >
+              <Search className="h-5 w-5" />
+            </button>
+          ) : null}
           <button
             onClick={() => setMenuOpen((v) => !v)}
             aria-label="Menu"
@@ -256,8 +260,30 @@ export default function Navbar({
       {/* Mobile menu sheet */}
       {menuOpen && (
         <div className="flex flex-col gap-1 border-t border-gray-100 px-4 py-3 md:hidden">
-          {navLinks.map((link) => {
+          {isAuthenticated
+            ? navLinks.map((link) => {
+                const isActive = activePath === link.path;
+                return (
+                  <button
+                    key={link.path}
+                    onClick={() => navigate(link.path)}
+                    className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium ${
+                      isActive
+                        ? "bg-cream text-navy"
+                        : "text-gray-400 hover:text-gray-500"
+                    }`}
+                  >
+                    {link.label}
+                    {isActive && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                    )}
+                  </button>
+                );
+              })
+            : null}
+          {variableLinks.map((link) => {
             const isActive = activePath === link.path;
+            console.log(link);
             return (
               <button
                 key={link.path}
@@ -266,10 +292,18 @@ export default function Navbar({
                   isActive ? "bg-cream text-navy" : "text-gray-500"
                 }`}
               >
-                {link.label}
-                {isActive && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                )}
+                <span
+                  className={
+                    isActive ? "text-navy" : "text-gray-400 hover:text-gray-500"
+                  }
+                >
+                  {link.label}
+                </span>
+                <span
+                  className={`h-1.5 w-1.5 rounded-full transition-opacity ${
+                    isActive ? "bg-gold opacity-100" : "opacity-0"
+                  }`}
+                />
               </button>
             );
           })}
@@ -296,12 +330,12 @@ export default function Navbar({
             </>
           ) : (
             <>
-              <button
-                onClick={onLogin}
+              <Link
+                to="/auth/login"
                 className="rounded-lg px-3 py-2.5 text-left text-sm font-medium text-gold"
               >
                 Log in
-              </button>
+              </Link>
               <button
                 onClick={onRegister}
                 className="mt-1 flex h-10 items-center justify-center rounded-full bg-navy text-sm font-semibold text-cream"

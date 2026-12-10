@@ -15,7 +15,7 @@ import UserProfilePage from "./Pages/UserProfilePage.jsx";
 import UploadVideoPage from "./Pages/UploadVideoPage.jsx";
 import TutorDashboardPage from "./Pages/TutorDashboardPage.jsx";
 import TutorApplyPage from "./Pages/TutorApplyPage.jsx";
-import NotFoundPage from "./Pages/NotFoundPage.jsx";
+import NotFound from "./Pages/NotFound.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import TutorOnlyRoute from "./components/TutorOnlyRoute.jsx";
 import AboutPage from "./Pages/AboutPage.jsx";
@@ -27,7 +27,6 @@ import TutorProfile from "./Pages/TutorProfile.jsx";
 export const router = createBrowserRouter(
   createRoutesFromElements(
     <>
-      <Route index element={<HomePage />} />
       <Route path="auth/login" element={<AuthPage />} />
       <Route path="auth/register" element={<AuthPage />} />
       <Route path="/" element={<RootLayout />}>
@@ -40,6 +39,7 @@ export const router = createBrowserRouter(
             </ProtectedRoute>
           }
         />
+        <Route index element={<HomePage />} />
         <Route
           path="tutors/dashboard"
           element={
@@ -97,9 +97,9 @@ export const router = createBrowserRouter(
         />
         <Route path="users/profile" element={<UserProfilePage />} />
         <Route path="about" element={<AboutPage />} />
-        <Route errorElement={<NotFoundPage />} />
         <Route path="admin/application" element={<AdminPage />} />
       </Route>
+      <Route path="*" element={<NotFound />} />
     </>,
   ),
 );

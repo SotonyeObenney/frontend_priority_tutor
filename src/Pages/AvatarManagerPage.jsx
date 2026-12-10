@@ -26,7 +26,7 @@ import { useAuth } from "../context/AuthContext";
 export default function AvatarManagerPage() {
   const { user, setUser } = useAuth();
   const fileInputRef = useRef(null);
-  const avatarUrl = `https://localhost:5000/users/get_avatar`;
+  const avatarUrl = `http://localhost:5000/users/get_avatar`;
 
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -179,7 +179,7 @@ export default function AvatarManagerPage() {
       fileInputRef.current.value = "";
     }
   };
-
+  console.log(currentFilename);
   return (
     <div className="min-h-screen bg-cream px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-xl">

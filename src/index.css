@@ -12,11 +12,19 @@
   --color-cream: #fafaf7;
   --color-pill: #f5c518;
 } */
-@theme {
+/* @theme {
   --color-navy: #14213d;
   --color-gold: #ffb627;
   --color-cream: #fafaf7;
   --color-pill: #ffe9b8;
   --color-success: #2e9e5b;
+  --color-danger: #e5484d;
+} */
+@theme {
+  --color-navy: #0f2440;
+  --color-gold: #f2b01e;
+  --color-cream: #fbf7ef;
+  --color-pill: #ffe9b8;
+  --color-success: #15803d;
   --color-danger: #e5484d;
 }

@@ -1,5 +1,7 @@
 // import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { Link } from "react-router-dom";
+
 import {
   ArrowRight,
   Award,
@@ -14,7 +16,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-
+import Navbar from "../components/Navbar";
 // export const Route = createFileRoute("/")({
 //   head: () => ({
 //     meta: [
@@ -55,10 +57,10 @@ const popularCourses = [
 
 const testimonials = [
   {
-    name: "Amara Chukwu",
-    course: "COS 202",
+    name: "Ojeh Chimamanda",
+    course: "MTH 202",
     quote:
-      "I was stuck on recursion for two weeks. One 12-minute video from a 300L student explained it better than three lecture slides ever did.",
+      "The videos in priority tutor are a must watch, I can't lie. they really strengthen you on the basics and that played a huge role for me. So if you're looking for your friendly neighbourhood OCT(iykyk) then Priority tutor is your go to!",
   },
   {
     name: "Bala Ahmed",
@@ -97,9 +99,9 @@ export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navLinks = [
-    { label: "How it works", href: "#how-it-works" },
-    { label: "Popular courses", href: "#courses" },
-    { label: "Become a tutor", href: "#tutors" },
+    { label: "How it works", to: "about" },
+    { label: "Popular courses", to: "videos" },
+    { label: "Become a tutor", to: "tutors/apply" },
   ];
 
   return (
@@ -108,7 +110,7 @@ export default function HomePage() {
       style={{ backgroundColor: CREAM, color: NAVY }}
     >
       {/* Nav */}
-      <nav className="sticky top-0 z-50 border-b border-black/10 bg-[#fbf7ef]/95 backdrop-blur">
+      {/* <nav className="sticky top-0 z-50 border-b border-black/10 bg-[#fbf7ef]/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
           <a
             href="#top"
@@ -124,19 +126,20 @@ export default function HomePage() {
           </a>
           <div className="hidden items-center gap-6 text-sm font-semibold md:flex">
             {navLinks.map((l) => (
-              <a
+              <Link
                 key={l.label}
-                href={l.href}
+                to={l.to}
                 className="opacity-70 transition-opacity hover:opacity-100"
               >
                 {l.label}
-              </a>
+              </Link>
             ))}
           </div>
           <div className="ml-auto hidden items-center gap-4 md:flex">
-            <a href="#signin" className="text-sm font-semibold">
-              Sign in
-            </a>
+            <Link to="/auth/login" className="text-sm font-semibold">
+              Login
+            </Link>
+
             <a
               href="#courses"
               className="rounded-lg px-4 py-2.5 text-sm font-bold text-[#0f2440] transition-transform hover:-translate-y-0.5"
@@ -162,7 +165,7 @@ export default function HomePage() {
         {menuOpen && (
           <div className="border-t border-black/10 px-5 py-4 md:hidden">
             <div className="flex flex-col gap-1">
-              {[...navLinks, { label: "Sign in", href: "#signin" }].map((l) => (
+              {[...navLinks, { label: "Login", to: "/auth/login" }].map((l) => (
                 <a
                   key={l.label}
                   href={l.href}
@@ -172,18 +175,18 @@ export default function HomePage() {
                   {l.label}
                 </a>
               ))}
-              <a
-                href="#courses"
+              <Link
+                to="/videos"
                 onClick={() => setMenuOpen(false)}
                 className="mt-2 rounded-lg py-3 text-center text-sm font-bold"
                 style={{ backgroundColor: GOLD }}
               >
                 Get help now
-              </a>
+              </Link>
             </div>
           </div>
         )}
-      </nav>
+      </nav> */}
 
       <main id="top">
         {/* Hero */}
@@ -197,7 +200,7 @@ export default function HomePage() {
               Tutorials that fit a student budget
             </span>
             <h1 className="mt-6 text-5xl font-extrabold leading-[1.05] sm:text-6xl">
-              Learn smarter, <span style={{ color: GOLD }}>not harder.</span>
+              Learn smarter, <span style={{ color: GOLD }}>together.</span>
             </h1>
             <p className="mt-6 max-w-lg text-base leading-8 opacity-70 sm:text-lg">
               Get affordable, course-matched help from students who have already
@@ -205,20 +208,20 @@ export default function HomePage() {
               Priority Tutor yourself.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a
-                href="#courses"
+              <Link
+                to="Videos"
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-sm font-bold transition-transform hover:-translate-y-0.5"
                 style={{ backgroundColor: GOLD }}
               >
                 Find a tutor <ArrowRight className="h-4 w-4" />
-              </a>
-              <a
-                href="#tutors"
+              </Link>
+              <Link
+                to="tutors/apply"
                 className="inline-flex h-12 items-center justify-center rounded-lg px-6 text-sm font-bold text-white transition-transform hover:-translate-y-0.5"
                 style={{ backgroundColor: GREEN }}
               >
                 Become a Priority Tutor
-              </a>
+              </Link>
             </div>
             <p className="mt-8 text-sm opacity-70">
               <strong className="font-bold opacity-100">5,000+</strong> students
@@ -387,12 +390,12 @@ export default function HomePage() {
                 Popular courses right now
               </h2>
             </div>
-            <a
-              href="#courses"
+            <Link
+              to="videos"
               className="hidden items-center gap-2 text-sm font-bold sm:flex"
             >
               Browse all <ArrowRight className="h-4 w-4" />
-            </a>
+            </Link>
           </div>
           <div className="mt-8 flex snap-x gap-4 overflow-x-auto pb-4">
             {popularCourses.map((course) => (
@@ -543,13 +546,13 @@ export default function HomePage() {
                 Join Priority Tutor today for course-matched tutorials, helpful
                 tutors, and a community built for students.
               </p>
-              <a
-                href="#courses"
+              <Link
+                to="auth/login"
                 className="mt-6 inline-flex h-12 w-fit items-center gap-2 rounded-lg px-6 text-sm font-bold"
                 style={{ backgroundColor: GOLD }}
               >
                 Create free account <ArrowRight className="h-4 w-4" />
-              </a>
+              </Link>
             </div>
           </div>
         </section>

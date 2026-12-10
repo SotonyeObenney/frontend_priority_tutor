@@ -14,7 +14,7 @@ export async function loginLoader() {
 const COLORS = {
   navy: "#1B2A4A",
   gold: "#C9A34E",
-  cream: "#FDF6D8",
+  cream: "#fbf7ef",
   pill: "#EDE0A0",
 };
 

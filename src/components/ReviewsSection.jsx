@@ -27,7 +27,7 @@ export function ReviewsSection({
 }) {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
-  const avatarUrl = `https://localhost:5000/users/get_avatar`;
+  const avatarUrl = `http://localhost:5000/users/get_avatar`;
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!rating) return;
@@ -106,12 +106,15 @@ export function ReviewsSection({
             <div key={r.id} className="py-4 first:pt-0 last:pb-0">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
+                  {/*I need to put initials here */}
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-navy text-[11px] font-semibold text-cream">
-                    <img src={`${avatarUrl}/${r.avatar_filename}`} />
-                    {r.full_name}
+                    <img
+                      className="flex h-7 w-7 items-center justify-center rounded-full bg-navy text-[11px] font-semibold text-cream"
+                      src={`${avatarUrl}/${r.avatar_filename}`}
+                    />
                   </span>
                   <span className="text-sm font-medium text-navy">
-                    {r.user}
+                    {r.full_name}
                   </span>
                 </div>
                 <span className="text-xs text-gray-400">{r.date}</span>
