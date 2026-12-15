@@ -147,7 +147,7 @@ export default function AdminDashboard() {
     setRowErrors((e) => ({ ...e, [id]: null }));
     try {
       await apiFetch(result === "approved" ? approveUrl(id) : rejectUrl(id), {
-        method: "GET",
+        method: "POST",
       });
       setStatuses((s) => ({ ...s, [id]: result }));
     } catch {
