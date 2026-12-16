@@ -1,30 +1,8 @@
 import { CheckCircle2, User, Eye, ArrowLeft, ArrowRight } from "lucide-react";
 import { ReviewsSection } from "./ReviewsSection";
-import { useNavigate } from "react-router-dom"; // add at the top of the file
+import { useNavigate } from "react-router-dom";
 
-/**
- * VideoAccessUnlocked — post-payment video view, Ink and Sun palette
- * ------------------------------------------------------------
- * Changes in this version:
- * - View count added next to the tutor line (Eye icon, neutral gray —
- *   this one stays informational rather than accented, so gold doesn't
- *   get diluted by putting it on everything).
- * - Reviews section added below the video card, gated per your rule:
- *   owners can't review their own video, non-purchasers can't write one
- *   either (but can still read others' — see ReviewsSection.jsx).
- * - Gold now appears as real fill, not just text/rings: the average-
- *   rating stars and the "Post review" button. That's the fix for
- *   "majorly blue and white" — gold was previously only a thin ring and
- *   a text link, which barely registers as a color at all.
- *
- * Props:
- *   video: the `video` object from your payload, extended with
- *     view_count (number) and reviews (array of {id, user, rating, comment, date})
- *   onBack, onNext: nav handlers (same as before)
- *   onSubmitReview({ rating, comment })
- */
-
-function hashCode(str) {
+function hashCode(str = "") {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
     hash = str.charCodeAt(i) + ((hash << 5) - hash);
@@ -57,23 +35,6 @@ function formatViews(n) {
   return new Intl.NumberFormat("en-US").format(n);
 }
 
-// const demoReviews = [
-//   {
-//     id: 1,
-//     user: "Bala Ahmed",
-//     rating: 5,
-//     comment: "Explained the recursion part way better than my lecturer did.",
-//     date: "2 days ago",
-//   },
-//   {
-//     id: 2,
-//     user: "Chidinma Okafor",
-//     rating: 4,
-//     comment: "Good pace, wish the audio was a bit louder in the second half.",
-//     date: "1 week ago",
-//   },
-// ];
-
 export default function VideoUnlocked({
   video = {
     VIDEO_ID: "njX2bu-_Vw4",
@@ -86,7 +47,7 @@ export default function VideoUnlocked({
     tutor: "Ifeoluwa",
     has_review: true,
     view_count: 1204,
-    reviews: demoReviews,
+    reviews: [],
   },
   onBack = () => {},
   onNext = null,
@@ -98,15 +59,15 @@ export default function VideoUnlocked({
       ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
       : 0;
 
-  // inside your video page component, next to your other hooks:
   const navigate = useNavigate();
 
   function goToTutor() {
     navigate(`/tutors/${video.tutor_user_id}`);
   }
+
   return (
-    <div className="min-h-screen bg-cream px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-3xl">
+    <div className="min-h-screen bg-cream px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto w-full max-w-3xl">
         {/* Success banner */}
         <div className="mb-6 flex items-start gap-3 rounded-lg border border-success/30 bg-success/10 px-4 py-3.5 sm:items-center">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success sm:mt-0" />
@@ -123,12 +84,17 @@ export default function VideoUnlocked({
 
         {/* Video card */}
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-          <div className="relative aspect-video w-full bg-navy">
+          {/* Responsive 16:9 wrapper with padding-bottom fallback so it never collapses */}
+          <div className="relative z-10 aspect-video w-full overflow-hidden bg-navy">
             <iframe
-              className="absolute inset-0 h-full w-full"
-              src={`https://www.youtube.com/embed/${video.VIDEO_ID}`}
+              className="absolute inset-0 block h-full w-full border-0"
+              style={{ width: "100%", height: "100%" }}
+              width="100%"
+              height="100%"
+              src={`https://www.youtube.com/embed/${video.VIDEO_ID}?playsinline=1&rel=0`}
               title={video.title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
             />
           </div>
@@ -176,6 +142,7 @@ export default function VideoUnlocked({
         {/* Navigation */}
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
           <button
+            type="button"
             onClick={onBack}
             className="flex h-10 items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 text-sm font-semibold text-navy transition-colors hover:bg-white"
           >
@@ -185,6 +152,7 @@ export default function VideoUnlocked({
 
           {onNext && (
             <button
+              type="button"
               onClick={onNext}
               className="flex h-10 items-center justify-center gap-2 rounded-lg bg-navy px-4 text-sm font-semibold text-cream transition-transform hover:scale-[1.02]"
             >

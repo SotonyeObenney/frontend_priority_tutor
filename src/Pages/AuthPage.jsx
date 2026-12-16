@@ -223,7 +223,7 @@ export default function AuthPage() {
             <Field label="Email">
               <input
                 type="email"
-                placeholder="name@university.edu.ng"
+                placeholder="name@email.com"
                 className={inputClass}
                 value={loginForm.email}
                 onChange={(e) =>
@@ -297,7 +297,7 @@ export default function AuthPage() {
               <input
                 required
                 type="email"
-                placeholder="name@university.edu.ng"
+                placeholder="name@email.comm"
                 className={inputClass}
                 value={registerForm.email}
                 onChange={(e) =>
