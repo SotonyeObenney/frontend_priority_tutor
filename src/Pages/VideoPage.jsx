@@ -29,7 +29,7 @@ export default function VideoPage() {
     searchParams.get("trxref") !== null;
 
   const handlePurchase = async () => {
-    const data = await apiFetch(`videos/buy/${video_id}`);
+    const data = await apiFetch(`videos/buy/${video_id}`, { method: "POST" });
     if (data?.auth_url) {
       // 2. Redirect to the external payment gateway URL securely
       window.location.href = data.auth_url;
