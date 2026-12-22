@@ -1,12 +1,22 @@
 import { createContext, useState, useEffect, useContext } from "react";
-import { apiFetch } from "../api";
+import { apiFetch, clearCsrfToken, setUnauthorizedHandler } from "../api";
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState({});
+  // CHANGED: null means "nobody logged in" ({} was truthy, so it looked like a user)
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  // CHANGED: derived from user, not stored separately, so the two can never disagree
+  const isAuthenticated = !!user;
+
+  // NEW: when apiFetch sees a 401 on a protected call, clear the user.
+  // ProtectedRoute then redirects to /auth/login on its own (and remembers `from`).
+  useEffect(() => {
+    setUnauthorizedHandler(() => setUser(null));
+    return () => setUnauthorizedHandler(null);
+  }, []);
 
   useEffect(() => {
     checkSession();
@@ -15,8 +25,7 @@ export const AuthProvider = ({ children }) => {
   const checkSession = async () => {
     try {
       const data = await apiFetch("auth/me");
-      setUser(data?.user || null);
-      setIsAuthenticated(data?.user ? true : false);
+      setUser(data?.user ?? null);
     } catch (error) {
       console.error("Session check failed:", error);
       setUser(null);
@@ -31,17 +40,20 @@ export const AuthProvider = ({ children }) => {
         method: "POST",
         body: loginPayload,
       });
+      clearCsrfToken(); // new session, so fetch a fresh token next time
 
-      if (data) {
-        setUser(data?.user); // Or run await checkSession() if login doesn't return user info
-        setIsAuthenticated(data?.user ? true : false);
+      if (data?.user) {
+        setUser(data.user);
         return { success: true };
       }
+      // CHANGED: previously returned undefined here, which crashed `result.success` in AuthPage
+      return { success: false, message: "Login failed", status: undefined };
     } catch (error) {
       return {
         success: false,
-        message: error.data.error || "Server error",
-        status: error.stauts,
+        // CHANGED: error.data is null when the server is down, so use ?.
+        message: error.data?.error ?? "Server error",
+        status: error.status, // CHANGED: was the typo `stauts`
       };
     }
   };
@@ -52,6 +64,7 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       console.error("Logout failed:", error);
     } finally {
+      clearCsrfToken();
       setUser(null); // Clear local state regardless of server response
     }
   };
@@ -66,8 +79,8 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       return {
         success: false,
-        message: error.data.error || "Server error",
-        status: error.stauts,
+        message: error.data?.error ?? "Server error",
+        status: error.status,
       };
     }
   };
@@ -90,5 +103,3 @@ export const AuthProvider = ({ children }) => {
 };
 
 export const useAuth = () => useContext(AuthContext);
-
-//in our AuthContext.jsx there is a component called AuthProvider
