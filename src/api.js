@@ -13,7 +13,7 @@ async function getCsrfToken() {
   return cachedCsrfToken;
 }
 
-export async function apiFetch(path, options = {}) {
+export async function apiFetch(path, options = {}, hasRetried = false) {
   const { body, ...rest } = options;
   const method = (rest.method || "GET").toUpperCase();
   const isFormData = body instanceof FormData;
@@ -40,6 +40,14 @@ export async function apiFetch(path, options = {}) {
     const error = new Error(errorData?.error || "Request failed");
     error.status = response.status;
     error.data = errorData;
+
+    const isCsrfFailure =
+      response.status === 400 && String(errorData?.error).includes("CSRF");
+    if (isCsrfFailure && !hasRetried) {
+      cachedCsrfToken = null; // forget the stale token
+      return apiFetch(path, options, true); // try again, marked as a retry
+    }
+
     throw error;
   }
 
