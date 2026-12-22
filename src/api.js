@@ -71,7 +71,6 @@ export async function apiFetch(path, options = {}, hasRetried = false) {
       response.status === 400 && String(errorData?.error).includes("CSRF");
     if (isCsrfFailure && !hasRetried) {
       clearCsrfToken();
-      console.error("Retrying csrf");
       return apiFetch(path, options, true);
     }
 
