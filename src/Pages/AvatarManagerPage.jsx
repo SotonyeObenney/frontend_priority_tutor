@@ -23,10 +23,12 @@ import { useAuth } from "../context/AuthContext";
  *   - `version` is a frontend-only timestamp used as a cache-buster (?v=).
  */
 
+
+const BASE_URL = import.meta.env.VITE_API_URL;
 export default function AvatarManagerPage() {
   const { user, setUser } = useAuth();
   const fileInputRef = useRef(null);
-  const avatarUrl = `http://localhost:5000/users/get_avatar`;
+  const avatarUrl = `${BASE_URL}/users/get_avatar`;
 
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -46,11 +48,11 @@ export default function AvatarManagerPage() {
   // Compute initials for standard Ink & Sun avatar display
   const initials = user?.full_name
     ? user.full_name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2)
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2)
     : "U";
 
   // Update this page immediately, and the global user when possible
@@ -131,9 +133,9 @@ export default function AvatarManagerPage() {
     } catch (err) {
       setError(
         err?.data?.error ||
-          (typeof err?.data === "string" ? err.data : "") ||
-          err?.message ||
-          "Failed to upload avatar. Please try again.",
+        (typeof err?.data === "string" ? err.data : "") ||
+        err?.message ||
+        "Failed to upload avatar. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -162,9 +164,9 @@ export default function AvatarManagerPage() {
     } catch (err) {
       setError(
         err?.data?.error ||
-          (typeof err?.data === "string" ? err.data : "") ||
-          err?.message ||
-          "Failed to delete avatar. Please try again.",
+        (typeof err?.data === "string" ? err.data : "") ||
+        err?.message ||
+        "Failed to delete avatar. Please try again.",
       );
     } finally {
       setLoading(false);

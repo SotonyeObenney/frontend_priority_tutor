@@ -30,12 +30,19 @@ export default function VideoPage() {
 
   const handlePurchase = async () => {
     const data = await apiFetch(`videos/buy/${video_id}`, { method: "POST" });
-    if (data?.auth_url) {
-      // 2. Redirect to the external payment gateway URL securely
-      window.location.href = data.auth_url;
-    } else {
-      alert("Failed to initiate payment gateway session.");
-      // setIsLoading(false);
+
+    try {
+      const url = new URL(data?.auth_url); // throws if missing or not a valid URL
+      if (
+        url.protocol !== "https:" ||
+        url.hostname !== "checkout.paystack.com"
+      ) {
+        throw new Error("Invalid payment authorization URL");
+      }
+      window.location.href = url.href; // redirect to the checked URL
+    } catch (error) {
+      console.error(error.message);
+      alert("Could not start payment. Please try again.");
     }
   };
 

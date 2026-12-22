@@ -15,6 +15,8 @@ import { apiFetch } from "../api";
  * onGoToPurchase is only used in the !hasPurchased branch — wire it to
  * the same handler as your main "Unlock" CTA.
  */
+
+const BASE_URL = import.meta.env.VITE_API_URL;
 export function ReviewsSection({
   reviews = [],
   averageRating = 0,
@@ -22,12 +24,12 @@ export function ReviewsSection({
   isOwner = false,
   hasPurchased = false,
   hasReview,
-  onSubmitReview = () => {},
-  onGoToPurchase = () => {},
+  onSubmitReview = () => { },
+  onGoToPurchase = () => { },
 }) {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
-  const avatarUrl = `http://localhost:5000/users/get_avatar`;
+  const avatarUrl = `${BASE_URL}/users/get_avatar`;
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!rating) return;

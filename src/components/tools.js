@@ -6,4 +6,5 @@ export function formatNaira(amount) {
   }).format(amount);
 }
 
-export const avatarUrl = `https://localhost:5000/users/get_avatar`;
+const BASE_URL = import.meta.env.VITE_API_URL;
+export const avatarUrl = `${BASE_URL}/users/get_avatar`;
