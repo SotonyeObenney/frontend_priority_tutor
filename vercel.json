@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://prioritytutorapi.onrender.com/:path*"
+      "destination": "https://prioritytutorapi.onrender.com/$1"
     },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
