@@ -1,41 +1,17 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { apiFetch } from "../api";
-import { redirect } from "react-router-dom";
-import { AuthProvider, useAuth } from "../context/AuthContext";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import StatusBanner from "../components/StautsBanner";
+import { ScatterCoursePills } from "../components/CourseCodePill";
 
-// import axios from "axios";
 export async function loginLoader() {
   return apiFetch("auth/register", { method: "GET" });
 }
-// Brand tokens — move into tailwind.config.js as named colors
-// (navy, gold, cream) once this lives in the real Vite project.
-const COLORS = {
-  navy: "#1B2A4A",
-  gold: "#C9A34E",
-  cream: "#fbf7ef",
-  pill: "#EDE0A0",
-};
-
-// Scattered background pills — purely decorative, echoes real course
-// codes rather than generic shapes. Position/rotation/color chosen by
-// hand for balance; swap codes if you want different ones featured.
-const SCATTER_PILLS = [
-  { code: "PHY 101", top: "30px", left: "36px", rotate: -8, dark: true },
-  { code: "CHM 102", top: "80px", right: "50px", rotate: 6, dark: false },
-  { code: "ECO 201", bottom: "210px", left: "24px", rotate: -10, dark: false },
-  { code: "MTH 202", top: "190px", right: "20px", rotate: 9, dark: true },
-  { code: "GST 101", bottom: "70px", left: "60px", rotate: 5, dark: true },
-  { code: "CSC 201", bottom: "120px", right: "44px", rotate: -5, dark: false },
-  { code: "STA 111", top: "330px", left: "8px", rotate: 7, dark: false },
-  { code: "ACC 201", top: "350px", right: "6px", rotate: -6, dark: true },
-];
 
 // Placeholder options — real lists should come from the backend
 // (supported universities table; faculty/department may be a
 // dependent dropdown chain off the chosen university).
-
 const FACULTIES = ["Computing", "Engineering", "Sciences"];
 const DEPARTMENTS = [
   "Software Engineering",
@@ -43,25 +19,6 @@ const DEPARTMENTS = [
   "Information Technology",
 ];
 const LEVELS = ["100", "200", "300", "400", "500"];
-
-function ScatterPill({ code, top, left, right, bottom, rotate, dark }) {
-  return (
-    <span
-      className="absolute text-xs font-medium px-3 py-1.5 rounded-full pointer-events-none select-none"
-      style={{
-        top,
-        left,
-        right,
-        bottom,
-        transform: `rotate(${rotate}deg)`,
-        background: dark ? COLORS.navy : COLORS.pill,
-        color: dark ? COLORS.cream : COLORS.navy,
-      }}
-    >
-      {code}
-    </span>
-  );
-}
 
 function Field({ label, children }) {
   return (
@@ -73,7 +30,7 @@ function Field({ label, children }) {
 }
 
 const inputClass =
-  "w-full h-9 border border-gray-300 rounded-lg px-3 text-sm focus:outline-none focus:ring-2";
+  "w-full h-9 border border-gray-300 rounded-lg px-3 text-sm text-navy bg-white placeholder:text-gray-400 focus:outline-none focus:border-navy focus:ring-2 focus:ring-navy/20 transition-colors";
 
 export default function AuthPage() {
   const { login, register } = useAuth();
@@ -82,9 +39,7 @@ export default function AuthPage() {
   const [tab, setTab] = useState("login");
 
   const [universities, setUniversities] = useState([]);
-
-  const [error, setError] = useState();
-
+  const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [universitiesLoading, setUniversitiesLoading] = useState(true);
   const from = location.state?.from?.pathname || "/videos";
@@ -104,18 +59,14 @@ export default function AuthPage() {
     loadUniversities();
   }, []);
 
-  //Error handling useEffect
   useEffect(() => {
-    if (error) {
-      const timer = setTimeout(() => {
-        setError("");
-      }, 5000);
+    if (!error) return undefined;
+    const timer = setTimeout(() => {
+      setError("");
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [error]);
 
-      return () => clearTimeout(timer);
-    }
-  }, [error, error]);
-
-  //we declared register Forms and login forms as use states
   const [loginForm, setLoginForm] = useState({ email: "", password: "" });
   const [registerForm, setRegisterForm] = useState({
     full_name: "",
@@ -127,32 +78,24 @@ export default function AuthPage() {
     password: "",
     confirm_password: "",
   });
-  //How to get the errors from a react component and render them.
 
   async function handleLoginSubmit(e) {
     e.preventDefault();
-    // Wire up with apiFetch("auth/login", { method: "POST", body: loginForm })
-    // once the visual shell is approved.
     setIsSubmitting(true);
     const result = await login(loginForm);
     if (result.success) {
       navigate(from, { replace: true });
     } else {
       setError(result.message);
-      console.error(error);
     }
     setIsSubmitting(false);
   }
 
   async function handleRegisterSubmit(e) {
     e.preventDefault();
-    // Wire up with apiFetch("auth/register", { method: "POST", body: registerForm })
-    // once the visual shell is approved.
     setIsSubmitting(true);
     const result = await register(registerForm);
     if (result.success) {
-      setIsSubmitting(true); //This would display a spinner
-
       const data = await login({
         email: registerForm.email,
         password: registerForm.password,
@@ -160,28 +103,20 @@ export default function AuthPage() {
       if (data.success) {
         setIsSubmitting(false);
         navigate(from, { replace: true });
+        return;
       }
     } else {
       setError(result.message);
     }
     setIsSubmitting(false);
-    // Fix this by creating a separate register Function
   }
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-4 py-10 relative overflow-hidden"
-      style={{ background: COLORS.cream }}
-    >
-      {SCATTER_PILLS.map((pill, i) => (
-        <ScatterPill key={i} {...pill} />
-      ))}
+    <div className="min-h-screen bg-cream flex items-center justify-center px-4 py-10 relative overflow-hidden">
+      <ScatterCoursePills />
 
-      <div className="relative w-full max-w-md bg-white rounded-2xl border border-gray-200 px-8 pt-8 pb-7">
-        <p
-          className="text-sm font-medium mb-6"
-          style={{ color: COLORS.navy, letterSpacing: "0.2px" }}
-        >
+      <div className="relative z-10 w-full max-w-md bg-white rounded-2xl border border-gray-200 px-8 pt-8 pb-7">
+        <p className="text-sm font-medium text-navy tracking-wide mb-6">
           Priority Tutor
         </p>
 
@@ -189,41 +124,35 @@ export default function AuthPage() {
           <button
             type="button"
             onClick={() => setTab("login")}
-            className="pb-2.5 text-xl font-medium"
-            style={{
-              color: tab === "login" ? COLORS.navy : "#9CA3AF",
-              borderBottom:
-                tab === "login"
-                  ? `2px solid ${COLORS.navy}`
-                  : "2px solid transparent",
-            }}
+            className={`pb-2.5 text-xl font-medium border-b-2 transition-colors ${
+              tab === "login"
+                ? "text-navy border-navy"
+                : "text-gray-400 border-transparent"
+            }`}
           >
             Log in
           </button>
           <button
             type="button"
             onClick={() => setTab("register")}
-            className="pb-2.5 text-xl font-medium"
-            style={{
-              color: tab === "register" ? COLORS.navy : "#9CA3AF",
-              borderBottom:
-                tab === "register"
-                  ? `2px solid ${COLORS.navy}`
-                  : "2px solid transparent",
-            }}
+            className={`pb-2.5 text-xl font-medium border-b-2 transition-colors ${
+              tab === "register"
+                ? "text-navy border-navy"
+                : "text-gray-400 border-transparent"
+            }`}
           >
             Register
           </button>
         </div>
-        {/* There has to be a way to auto login the user after creating the account kinda using the login and passing the user data as the payload */}
+
         {tab === "login" ? (
           <form onSubmit={handleLoginSubmit}>
-            {error && <StatusBanner errorType={"Login"} errorMessage={error} />}
+            {error && <StatusBanner errorType="Login" errorMessage={error} />}
 
             <Field label="Email">
               <input
                 type="email"
-                placeholder="name@email.com"
+                placeholder="example@email.com"
                 className={inputClass}
                 value={loginForm.email}
                 onChange={(e) =>
@@ -244,30 +173,28 @@ export default function AuthPage() {
             </Field>
 
             <p className="text-right mb-4">
-              <a
-                href="#"
-                className="text-xs font-medium"
-                style={{ color: COLORS.gold }}
+              <Link
+                to="/forgot-password"
+                className="text-xs font-medium text-gold hover:opacity-80 transition-opacity"
               >
-                Forgot password? Not working!
-              </a>
+                Forgot password?
+              </Link>
             </p>
 
             <button
               type="submit"
-              className="w-full h-10 rounded-lg text-sm font-medium"
-              style={{ background: COLORS.navy, color: COLORS.cream }}
+              disabled={isSubmitting}
+              className="w-full h-10 rounded-lg bg-navy text-cream text-sm font-medium hover:bg-navy/90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
             >
-              Log in
+              {isSubmitting ? "Logging in..." : "Log in"}
             </button>
 
             <p className="text-sm text-gray-500 text-center mt-4">
-              Don't have an account?{" "}
+              Don&apos;t have an account?{" "}
               <button
                 type="button"
                 onClick={() => setTab("register")}
-                className="font-medium"
-                style={{ color: COLORS.gold }}
+                className="font-medium text-gold hover:opacity-80 transition-opacity"
               >
                 Register now
               </button>
@@ -276,7 +203,7 @@ export default function AuthPage() {
         ) : (
           <form onSubmit={handleRegisterSubmit}>
             {error && (
-              <StatusBanner errorType={"Register"} errorMessage={error} />
+              <StatusBanner errorType="Register" errorMessage={error} />
             )}
             <Field label="Full name">
               <input
@@ -297,7 +224,7 @@ export default function AuthPage() {
               <input
                 required
                 type="email"
-                placeholder="name@email.comm"
+                placeholder="example@email.com"
                 className={inputClass}
                 value={registerForm.email}
                 onChange={(e) =>
@@ -430,10 +357,10 @@ export default function AuthPage() {
 
             <button
               type="submit"
-              className="w-full h-10 rounded-lg text-sm font-medium mt-4"
-              style={{ background: COLORS.navy, color: COLORS.cream }}
+              disabled={isSubmitting}
+              className="w-full h-10 rounded-lg bg-navy text-cream text-sm font-medium mt-4 hover:bg-navy/90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
             >
-              Create account
+              {isSubmitting ? "Creating account..." : "Create account"}
             </button>
 
             <p className="text-sm text-gray-500 text-center mt-4">
@@ -441,8 +368,7 @@ export default function AuthPage() {
               <button
                 type="button"
                 onClick={() => setTab("login")}
-                className="font-medium"
-                style={{ color: COLORS.gold }}
+                className="font-medium text-gold hover:opacity-80 transition-opacity"
               >
                 Log in
               </button>

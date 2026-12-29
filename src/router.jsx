@@ -23,6 +23,7 @@ import AvatarManagerPage from "./Pages/AvatarManagerPage.jsx";
 import AdminDashboard from "./Pages/AdminDashboard.jsx";
 import AdminOnlyRoute from "./components/AdminOnlyRoute.jsx";
 import TutorProfile from "./Pages/TutorProfile.jsx";
+import ForgotPassword from "./Pages/ForgotPassword.jsx";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -95,9 +96,11 @@ export const router = createBrowserRouter(
             </ProtectedRoute>
           }
         />
+
         <Route path="users/profile" element={<UserProfilePage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="admin/application" element={<AdminPage />} />
+        <Route path="forgot-password" element={<ForgotPassword />} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </>,
