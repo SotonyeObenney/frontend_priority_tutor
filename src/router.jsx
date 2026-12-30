@@ -24,6 +24,7 @@ import AdminDashboard from "./Pages/AdminDashboard.jsx";
 import AdminOnlyRoute from "./components/AdminOnlyRoute.jsx";
 import TutorProfile from "./Pages/TutorProfile.jsx";
 import ForgotPassword from "./Pages/ForgotPassword.jsx";
+import ResetPassword from "./Pages/ResetPassword.jsx";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -101,6 +102,7 @@ export const router = createBrowserRouter(
         <Route path="about" element={<AboutPage />} />
         <Route path="admin/application" element={<AdminPage />} />
         <Route path="forgot-password" element={<ForgotPassword />} />
+        <Route path="reset-password" element={<ResetPassword />} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </>,
